@@ -1,0 +1,20 @@
+{
+  "hidden_dim": 128,
+  "history_steps": 4,
+  "lower_steps": 3,
+  "upper_steps": 2,
+  "pooling": "mean",
+  "object_input": "hidden",
+  "upper_aggregation": "mean",
+  "fusion_mode": "film",
+  "upper_edge_weighting": "soft",
+  "near_threshold": 0.14,
+  "contact_threshold": 0.05,
+  "upper_edge_temperature": 0.03,
+  "upper_message_scale": 0.5,
+  "rotation_loss_weight": 0.01,
+  "rigidity_loss_weight": 0.1,
+  "rigid_output_projection": true,
+  "learning_rate": 0.0005,
+  "epochs": 20
+}

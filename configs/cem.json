@@ -1,0 +1,11 @@
+{
+  "horizon": 20,
+  "num_scenes": 18,
+  "candidates": 64,
+  "iterations": 4,
+  "elite_fraction": 0.125,
+  "smoothing": 0.7,
+  "rotation_weight": 0.05,
+  "collateral_weight": 0.25,
+  "penetration_weight": 2.0
+}
