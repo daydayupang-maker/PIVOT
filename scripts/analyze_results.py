@@ -65,8 +65,20 @@ def line_plot(path: Path, title: str, xlabels: list[str], series: dict[str, list
     image = Image.new("RGB", (width, height), "white"); draw = ImageDraw.Draw(image)
     draw.text((50, 28), title, fill=(17, 24, 39), font=font(28, True))
     left, top, right, bottom = 120, 105, 1040, 585
-    transformed = {name: [math.log10(max(v, 1e-20)) if log_y else v for v in values] for name, values in series.items()}
-    all_values = [v for values in transformed.values() for v in values]
+    # Keep non-finite rollout results out of Pillow coordinates.  Passing NaN
+    # to ImageDraw can turn a failed baseline into a full-frame colour block.
+    transformed = {
+        name: [
+            math.log10(max(v, 1e-20)) if log_y and math.isfinite(v)
+            else v if math.isfinite(v)
+            else math.nan
+            for v in values
+        ]
+        for name, values in series.items()
+    }
+    all_values = [v for values in transformed.values() for v in values if math.isfinite(v)]
+    if not all_values:
+        raise ValueError(f"No finite values available for {title!r}")
     lo, hi = min(all_values), max(all_values); pad = max((hi - lo) * 0.12, 1e-9); lo -= pad; hi += pad
     draw.line((left, bottom, right, bottom), fill=(107, 114, 128), width=2); draw.line((left, top, left, bottom), fill=(107, 114, 128), width=2)
     for i in range(6):
@@ -77,9 +89,24 @@ def line_plot(path: Path, title: str, xlabels: list[str], series: dict[str, list
     xs = [left + i * (right - left) / max(len(xlabels) - 1, 1) for i in range(len(xlabels))]
     for x, label in zip(xs, xlabels): draw.text((x, bottom + 18), label, fill=(55, 65, 81), font=font(14), anchor="ma")
     for name, values in transformed.items():
-        ys = [bottom - (v - lo) / max(hi - lo, 1e-12) * (bottom - top) for v in values]
-        points = list(zip(xs, ys)); draw.line(points, fill=COLORS[name], width=4)
-        for x, y in points: draw.ellipse((x-5, y-5, x+5, y+5), fill=COLORS[name])
+        points = [
+            (x, bottom - (v - lo) / max(hi - lo, 1e-12) * (bottom - top))
+            if math.isfinite(v) else None
+            for x, v in zip(xs, values)
+        ]
+        segment = []
+        for x, point in zip(xs, points):
+            if point is not None:
+                segment.append(point)
+                draw.ellipse((point[0]-5, point[1]-5, point[0]+5, point[1]+5), fill=COLORS[name])
+                continue
+            if len(segment) >= 2:
+                draw.line(segment, fill=COLORS[name], width=4)
+            segment = []
+            draw.line((x-7, top+7, x+7, top+21), fill=COLORS[name], width=3)
+            draw.line((x-7, top+21, x+7, top+7), fill=COLORS[name], width=3)
+        if len(segment) >= 2:
+            draw.line(segment, fill=COLORS[name], width=4)
     legend_x = 170
     for name in series:
         draw.line((legend_x, 640, legend_x+34, 640), fill=COLORS[name], width=4); draw.text((legend_x+44, 640), name, fill=(17,24,39), font=font(15), anchor="lm"); legend_x += 220

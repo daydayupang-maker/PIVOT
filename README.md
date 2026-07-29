@@ -27,11 +27,19 @@ The final configuration and five checkpoint hashes were frozen before generating
 | H40 rotation error | competitive (-0.7%) | **-13.1%** |
 | Non-rigid Procrustes residual | effectively eliminated | effectively eliminated |
 
+The flat graph baseline becomes numerically unstable in several longer OOD rollouts. Cross markers labelled `DIVERGED` denote non-finite predictions; they are not silently omitted from the presentation.
+
+![OOD point error](figures/ood_point_vs_horizon.png)
+
+![OOD rotation error](figures/ood_rotation_vs_horizon.png)
+
+![Object-count scaling at H40](figures/count_scaling_h40.png)
+
 ### CEM planning
 
 Across N=6/8/10 and five seeds, PIVOT improved strict goal success by **10.4 percentage points**, reduced target-position error by **48.2%**, target-rotation error by **22.4%**, and collateral non-target displacement by **13.2%** relative to lower-only.
 
-![OOD point error](figures/ood_point_vs_horizon.png)
+![CEM planning success](figures/cem_success_by_count.png)
 
 ## Repository layout
 
